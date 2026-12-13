@@ -1,0 +1,4 @@
+[WARN] [1797146339.377511070] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: waitForExecution timed out
+[ERROR] [1797146339.377555484] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Controller is taking too long to execute trajectory (the expected upper bound for the trajectory execution was 3.453812 seconds). Stopping trajectory.
+[INFO] [1797146339.377940666] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Completed trajectory execution with status TIMED_OUT ...
+[INFO] [1797146339.385876876] [move_group.moveit.moveit.ros.move_group.move_action]: TIMED_OUT

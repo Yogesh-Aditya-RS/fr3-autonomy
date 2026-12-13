@@ -1,0 +1,2 @@
+shutdown,run,seed,mode,dynamic,cube,seconds,complete,lifts,placed,grasp_attempts,confirmed_lifts,execution_errors,planning_requests,plans_executed,executions_ok,cancellations,dynamic_response,failures,recovered,timeouts,fixture_pairs
+0,run-43-9pj4Ih,43,normal,1,0,70,1,3,3,3,3,0,13,13,12,1,1,0,0,0,0

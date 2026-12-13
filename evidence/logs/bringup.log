@@ -1,0 +1,20 @@
+[1.263s] ERROR:colcon.colcon_cmake.task.cmake.build:Failed to find the following files:
+- ~/fr3-autonomy/install/franka_desk_api/share/franka_desk_api/package.sh
+- ~/fr3-autonomy/install/franka_msgs/share/franka_msgs/package.sh
+- ~/fr3-autonomy/install/libfranka/share/libfranka/package.sh
+- ~/fr3-autonomy/install/franka_hardware/share/franka_hardware/package.sh
+- ~/fr3-autonomy/install/franka_mobile_sensors/share/franka_mobile_sensors/package.sh
+- ~/fr3-autonomy/install/franka_gazebo_hardware/share/franka_gazebo_hardware/package.sh
+- ~/fr3-autonomy/install/franka_semantic_components/share/franka_semantic_components/package.sh
+- ~/fr3-autonomy/install/franka_example_controllers/share/franka_example_controllers/package.sh
+- ~/fr3-autonomy/install/franka_mobile/share/franka_mobile/package.sh
+Check that the following packages have been built:
+- franka_desk_api
+- franka_msgs
+- libfranka
+- franka_hardware
+- franka_mobile_sensors
+- franka_gazebo_hardware
+- franka_semantic_components
+- franka_example_controllers
+- franka_mobile

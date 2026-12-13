@@ -1,0 +1,11 @@
+<model name="shutter">
+  <pose>0.45 0.16 1.15 0 0 0</pose>
+  <link name="slider">
+    <gravity>false</gravity>
+    <collision name="cover"><geometry><box><size>0.14 0.18 0.004</size></box></geometry></collision>
+    <visual name="cover"><geometry><box><size>0.14 0.18 0.004</size></box></geometry>
+      <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+    </visual>
+  </link>
+  <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl"/>
+</model>

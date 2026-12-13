@@ -1,0 +1,6 @@
+shutdown,run,seed,mode,dynamic,cube,seconds,complete,lifts,placed,grasp_attempts,confirmed_lifts,execution_errors,planning_requests,plans_executed,executions_ok,cancellations,dynamic_response,failures,recovered,timeouts,fixture_pairs,runner_exit,reporting_topics
+0,run-43-XwpNdg,43,normal,1,0,67,1,3,3,3,3,0,13,13,12,1,1,0,0,0,unknown,1,5
+0,run-43-evWrAh,43,normal,1,0,66,1,3,3,3,3,0,13,13,12,1,1,0,0,0,unknown,0,5
+0,run-44-mCiwlI,44,normal,0,1,63,1,3,3,3,3,0,12,12,12,0,0,0,0,0,unknown,0,5
+0,run-17-AYjbtX,17,miss,1,0,78,1,3,3,4,3,0,17,17,16,1,1,1,1,0,unknown,0,5
+0,run-125-EXxT59,125,drop,1,0,81,1,3,3,4,3,0,17,17,16,1,1,1,1,0,unknown,0,5

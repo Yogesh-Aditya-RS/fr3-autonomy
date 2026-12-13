@@ -1,0 +1,24 @@
+CMake Error at ~/fr3-autonomy/.deps/root/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/coal/coalTargets.cmake:94 (message):
+  The imported target "coal::coal_pywrap" references the file
+
+     "/opt/ros/jazzy/lib/python3.12/site-packages/coal/coal_pywrap.cpython-312-x86_64-linux-gnu.so"
+
+  but this file does not exist.  Possible reasons include:
+
+  * The file was deleted, renamed, or moved to another location.
+
+  * An install or uninstall procedure did not complete successfully.
+
+  * The installation package was faulty and contained
+
+     "~/fr3-autonomy/.deps/root/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/coal/coalTargets.cmake"
+
+  but not all the files it references.
+
+Call Stack (most recent call first):
+  ~/fr3-autonomy/.deps/root/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/coal/coalConfig.cmake:168 (include)
+  /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)
+  ~/fr3-autonomy/.deps/root/opt/ros/jazzy/lib/x86_64-linux-gnu/cmake/pinocchio/pinocchioConfig.cmake:188 (find_dependency)
+  CMakeLists.txt:54 (find_package)
+
+

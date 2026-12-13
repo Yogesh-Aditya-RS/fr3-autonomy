@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(fr3_sort)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS observe.py world.py pick.py DESTINATION lib/${PROJECT_NAME})
+install(FILES guard.py feedback.py DESTINATION lib/${PROJECT_NAME})
+ament_package()

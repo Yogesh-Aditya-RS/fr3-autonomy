@@ -1,0 +1,68 @@
+[INFO] [1797146628.418039760] [ros_gz_sim]: Requesting list of world names.
+[INFO] [1797146628.736355181] [ros_gz_sim]: Entity creation successful.
+[INFO] [1797146629.239998257] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797146631.019609636] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[INFO] [1797146633.008140266] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[INFO] [1797146633.025560453] [spawner_joint_state_broadcaster]: Loaded arm
+[INFO] [1797146633.037744262] [spawner_joint_state_broadcaster]: Configured and activated arm
+[INFO] [1797146633.047949833] [spawner_joint_state_broadcaster]: Loaded hand
+[INFO] [1797146633.055745911] [spawner_joint_state_broadcaster]: Configured and activated hand
+barrier [0.49900338 0.33077284 0.15999973]
+red [ 0.41603242 -0.16530891  0.04111445]
+green [ 0.4251321  -0.00452144  0.0431366 ]
+blue [0.44317893 0.16143202 0.03621125]
+fresh {'red': (0.41513484716415405, -0.1645788848400116, 0.04111444950103005, 0.5548468430906892, 0.045974686414003374, 0.03682792153954506), 'green': (0.4251320958137512, -0.003391076810657978, 0.04313659667968239, 0.0, 0.04269291800260544, 0.03138932739198208), 'blue': (0.44296756386756897, 0.1616280972957611, 0.03621125221252308, 0.2803145825142481, 0.04857955840229988, 0.03275776994228363)}
+picking red
+IK geometry_msgs.msg.Point(x=0.41513484716415405, y=-0.1645788848400116, z=0.15111444950103003)
+confirmed cancel
+barrier [0.6370364  0.33077284 0.15999973]
+replan from current state
+IK geometry_msgs.msg.Point(x=0.41513484716415405, y=-0.1645788848400116, z=0.15111444950103003)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.41513484716415405, y=-0.1645788848400116, z=0.021379513740535625)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.41513484716415405, y=-0.1645788848400116, z=0.19111444950103004)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.225, y=-0.39, z=0.16)
+executed 0.0
+green [ 0.4251321  -0.00452144  0.0431366 ]
+blue [0.44317893 0.16143202 0.03621125]
+fresh {'green': (0.4251320958137512, -0.003391076810657978, 0.04313659667968239, 0.0, 0.04269291800260544, 0.03138932739198208), 'blue': (0.44296756386756897, 0.1616280972957611, 0.03621125221252308, 0.2803145825142481, 0.04857955840229988, 0.03275776994228363)}
+picking green
+IK geometry_msgs.msg.Point(x=0.4251320958137512, y=-0.003391076810657978, z=0.15313659667968238)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.4251320958137512, y=-0.003391076810657978, z=0.022431030273434845)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.4251320958137512, y=-0.003391076810657978, z=0.1931365966796824)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.395, y=-0.39, z=0.16)
+executed 0.0
+blue [0.44317893 0.16143202 0.03621125]
+fresh {'blue': (0.44296756386756897, 0.1616280972957611, 0.03621125221252308, 0.2803145825142481, 0.04857955840229988, 0.03275776994228363)}
+picking blue
+IK geometry_msgs.msg.Point(x=0.44296756386756897, y=0.1616280972957611, z=0.14621125221252307)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.44296756386756897, y=0.1616280972957611, z=0.018829851150512004)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.44296756386756897, y=0.1616280972957611, z=0.18621125221252308)
+executed 0.0
+IK geometry_msgs.msg.Point(x=0.5650000000000001, y=-0.39, z=0.16)
+confirmed cancel
+barrier [0.65213896 0.34098188 0.15999973]
+replan from current state
+IK geometry_msgs.msg.Point(x=0.5650000000000001, y=-0.39, z=0.16)
+confirmed cancel
+barrier [0.65622257 0.35119092 0.15999973]
+replan from current state
+IK geometry_msgs.msg.Point(x=0.5650000000000001, y=-0.39, z=0.16)
+confirmed cancel
+barrier [0.63376269 0.35731634 0.15999973]
+replan from current state
+Traceback (most recent call last):
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 232, in <module>
+    main()
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 222, in main
+    motion.go(pose(.225+index*.17,-.39,.16,0.,True))
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 157, in go
+    raise RuntimeError("obstacle retry limit")
+RuntimeError: obstacle retry limit

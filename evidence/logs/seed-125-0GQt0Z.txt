@@ -1,0 +1,26 @@
+[INFO] [1797146329.414206879] [ros_gz_sim]: Requesting list of world names.
+[INFO] [1797146329.723885783] [ros_gz_sim]: Entity creation successful.
+[INFO] [1797146330.231875453] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[INFO] [1797146332.253272522] [spawner_joint_state_broadcaster]: Loaded joint_state_broadcaster
+[INFO] [1797146335.900188997] [spawner_joint_state_broadcaster]: Configured and activated joint_state_broadcaster
+[INFO] [1797146335.915307886] [spawner_joint_state_broadcaster]: Loaded arm
+[INFO] [1797146335.927232726] [spawner_joint_state_broadcaster]: Configured and activated arm
+[INFO] [1797146335.937200564] [spawner_joint_state_broadcaster]: Loaded hand
+[INFO] [1797146335.945015185] [spawner_joint_state_broadcaster]: Configured and activated hand
+red [ 0.4477394  -0.12659359  0.04319954]
+green [ 0.50888958 -0.03397476  0.0408591 ]
+blue [0.51332733 0.16736508 0.04261744]
+fresh {'red': (0.4468351900577545, -0.12727177143096924, 0.04319953918456987, -0.463647557351198, 0.045471775949001314, 0.03637302634119988), 'green': (0.5100220441818237, -0.0328543484210968, 0.04085910320283204, 0.0, 0.04956468534469605, 0.031420632869005205), 'blue': (0.5127144455909729, 0.16846425831317902, 0.04261744022370695, -0.9827951920825657, 0.04590960931777954, 0.034419182360172274)}
+picking red
+IK geometry_msgs.msg.Point(x=0.4468351900577545, y=-0.12727177143096924, z=0.15319953918456986)
+Traceback (most recent call last):
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 203, in <module>
+    main()
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 188, in main
+    motion.go(pose(x,y,h+.11,yaw,True))
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 166, in go
+    result=self.action(self.move,goal)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/fr3-autonomy/src/fr3_sort/pick.py", line 96, in action
+    raise RuntimeError(str(result.result.error_code))
+RuntimeError: moveit_msgs.msg.MoveItErrorCodes(val=-6, message='', source='')

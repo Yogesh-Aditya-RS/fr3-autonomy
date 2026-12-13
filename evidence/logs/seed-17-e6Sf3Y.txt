@@ -1,0 +1,5 @@
+[INFO] [1797147505.288127118] [ros_gz_sim]: Requesting list of world names.
+[INFO] [1797147505.643135460] [ros_gz_sim]: Entity creation successful.
+[WARN] [1797147506.158876457] [spawner_joint_state_broadcaster]: Controller already loaded, skipping load_controller
+[ERROR] [1797147506.160040124] [spawner_joint_state_broadcaster]: Failed to configure controller
+[ros2run]: Process exited with failure 1
