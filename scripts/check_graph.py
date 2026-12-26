@@ -11,6 +11,12 @@ if len(sys.argv)==1:
     others=set(node.get_node_names())-{'trial_preflight'}
     if others:
         raise RuntimeError(f'occupied ROS domain {others}')
+elif sys.argv[1]=='scene':
+    from moveit_msgs.srv import ApplyPlanningScene
+    client=node.create_client(ApplyPlanningScene,'apply_planning_scene')
+    if not client.wait_for_service(timeout_sec=20):
+        raise TimeoutError('MoveIt planning scene')
+    print('moveit_msgs/srv/ApplyPlanningScene')
 else:
     stamps=[]
     node.create_subscription(Clock,'clock',lambda m: stamps.append(

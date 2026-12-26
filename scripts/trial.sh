@@ -23,7 +23,8 @@ bash -n "$out/scripts/sim.sh"
 git rev-parse HEAD > "$out/revision"
 printf 'seed=%s domain=%s partition=%s dynamic=%s speed=%s miss=%s drop=%s\n' "$SEED" "$FR3_DOMAIN" "$FR3_PARTITION" "${DYNAMIC:-0}" "${SPEED:-0.055}" "${TEST_MISS:-0}" "${TEST_DROP:-0}" > "$out/settings"
 echo "cube=${CUBE:-0} action_fault=${ACTION_FAULT:-none} sensor_fault=${SENSOR_FAULT:-none} gui=${GUI:-0} capture=${CAPTURE:-0}" >> "$out/settings"
-timeout -k 3 60 colcon build --packages-select fr3_sort > "$out/build.txt" 2>&1
+# Use the already built overlay. The snapshot holds the trial sources.
+test -f "$out/install/fr3_sort/share/fr3_sort/package.xml"
 cd "$out"
 status=0
 timeout -k 20 240 bash scripts/sim.sh pick > log/pick.txt 2>&1 || status=$?

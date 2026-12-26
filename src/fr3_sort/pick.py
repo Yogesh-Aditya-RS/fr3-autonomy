@@ -324,6 +324,10 @@ def run(node):
                     motion.update(objects)
                     motion.go(None)
                 print('reobserve',flush=True)
+    if os.getenv("FR3_PARK")=="1":
+        # Clear the bins before a subsequent in-place scene reset.
+        motion.go(None)
+        print("parked",flush=True)
     if os.getenv("CAPTURE")=="1":
         Path("log/interval").write_text(f"{start_stamp} {node.get_clock().now().nanoseconds*1e-9}")
     time.sleep(1)

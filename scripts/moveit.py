@@ -2,7 +2,12 @@ from pathlib import Path
 import subprocess
 import yaml
 
+from ament_index_python.packages import get_package_share_directory
+
 cfg = Path('src/franka_ros2/franka_fr3_moveit_config/config')
+if not cfg.is_dir():
+    cfg = Path(get_package_share_directory('fr3_sort')) / 'config'
+description = Path(get_package_share_directory('franka_description'))
 joints = [f'fr3_joint{i}' for i in range(1,8)]
 planner = 'RRTConnectkConfigDefault'
 params = dict(
@@ -10,7 +15,7 @@ params = dict(
     trajectory_execution=dict(allowed_execution_duration_scaling=1.5,allowed_goal_duration_margin=1.0),
     robot_description=Path('build/sim.urdf').read_text(),
     robot_description_semantic=subprocess.check_output(
-        ['xacro','src/franka_description/robots/fr3/fr3.srdf.xacro'],text=True),
+        ['xacro',str(description/'robots/fr3/fr3.srdf.xacro')],text=True),
     robot_description_kinematics=yaml.safe_load((cfg/'kinematics.yaml').read_text()),
     robot_description_planning=yaml.safe_load((cfg/'fr3_joint_limits.yaml').read_text()),
     planning_pipelines=['ompl'],default_planning_pipeline='ompl',

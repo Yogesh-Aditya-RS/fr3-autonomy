@@ -9,8 +9,9 @@ import cv2
 import numpy as np
 
 
-def screenshot(group):
-    time.sleep(10)
+def screenshot(group, label="gui"):
+    if label == "gui":
+        time.sleep(10)
     for line in subprocess.check_output(['xwininfo','-root','-tree'],text=True,timeout=2).splitlines():
         match=re.search(r'^\s*(0x[\da-f]+).*?\s(\d+)x(\d+)\+',line)
         if not match or int(match[2])<640 or int(match[3])<450:
@@ -27,7 +28,7 @@ def screenshot(group):
         if bpp not in (24,32):
             raise RuntimeError('unsupported X11 format')
         frame=np.frombuffer(data,dtype=np.uint8,offset=offset+12*count).reshape(h,stride)
-        path=Path('evidence/screenshots')/(Path.cwd().name+'-gui.png')
+        path=Path('evidence/screenshots')/(Path.cwd().name+'-'+label+'.png')
         if not cv2.imwrite(str(path),frame[:,:bpp//8*w].reshape(h,w,bpp//8)[:,:,:3]):
             raise IOError(path)
         print(path)
@@ -67,7 +68,7 @@ def verify(path):
 
 if __name__=='__main__':
     if sys.argv[1]=='capture':
-        screenshot(int(sys.argv[2]))
+        screenshot(int(sys.argv[2]), *sys.argv[3:])
     else:
         failures=[]
         for arg in sys.argv[1:]:

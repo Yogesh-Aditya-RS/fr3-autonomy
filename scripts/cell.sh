@@ -1,4 +1,8 @@
-python3 src/fr3_sort/world.py "${SEED:-$RANDOM}"
+if [[ $1 == interactive ]]; then
+    ros2 run fr3_sort world.py "$SEED"
+else
+    python3 src/fr3_sort/world.py "${SEED:-$RANDOM}"
+fi
 if [[ $CAPTURE == 1 ]]; then sed -i 's|<world name="cell">|<world name="cell"><physics name="record" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>0.55</real_time_factor></physics>|' build/cell.sdf; fi
 if [[ $SENSOR_FAULT == occlusion ]]; then
     python3 - <<'PYTEST'

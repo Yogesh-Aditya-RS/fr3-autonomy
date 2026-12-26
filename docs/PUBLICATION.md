@@ -1,4 +1,4 @@
-# Publication verification
+# Historical publication verification
 
 The following bounded trials ran on the configured Jazzy host. Each used a new ROS domain and Gazebo partition, a source snapshot and independent pose and contact evaluation. These are local working-tree tests following `fa22250`. The revision file records the parent commit. The snapshot checksums identify the actual tested files.
 
@@ -18,7 +18,7 @@ The first scorer required a message from each of 18 contact topics. All 18 were 
 
 Full run logs remain local under `log/<run>/`. [Per-run measurements](../evidence/benchmarks/publication.csv) retain the original runner exit separately from task checks. Reproduce the historical table using the instructions in [BENCHMARK.md](BENCHMARK.md).
 
-For the original recordings, the three streams for each run passed frame decoding and timestamp checks against their respective manipulation intervals. To repeat locally, run the following from the workspace root. The verifier also writes sampled screenshots.
+For the original recordings, the three streams for each run passed frame decoding and timestamp checks against their respective manipulation intervals. To inspect the original recordings locally, run the following from the development workspace root. The verifier also writes sampled screenshots.
 
 ```bash
 timeout 60 python3 tests/window.py evidence/videos/run-43-qRB3Yq-{overview,overhead,side}.avi

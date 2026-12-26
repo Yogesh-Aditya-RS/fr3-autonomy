@@ -1,4 +1,6 @@
-# FR3 Version 1 benchmark
+# FR3 Version 1 historical benchmarks
+
+[Recorded source revisions](../evidence/benchmarks/revisions.csv) lists the full Git revision from each original run directory. The public history begins at v1.0.0. Development commit identifiers refer to the original private history. A recorded revision identifies the parent of the tested working tree. See [publication checks](PUBLICATION.md) for working-tree changes.
 
 ## Release check
 
@@ -40,7 +42,7 @@ Seed 43 UZYf9S placed all parts but missed the obstacle response. GyUbI2 passed 
 
 The independent evaluator requires center height above 100 mm, the last three samples within 52 mm of the intended bin center on each horizontal axis and center height between 25 and 55 mm, plus physical contact with that bin. Ground truth is never supplied to manipulation. The planning denominator counts combined MoveGroup requests, excluding rejected IK candidates. Expected base mounting and part contacts are excluded from moving-link fixture counts. Fixture telemetry cannot prove absence of self-contact, unintended part contact or every transient collision.
 
-In the CSV, complete describes task checks and accepted additionally excludes observed shutdown failures and nonzero runner exits. Unmeasured shutdown remains unknown. The integration table also includes interrupted or partially completed runs. Historical contact records only contain aggregate message counts. Individual fixture coverage is unknown. Current scoring requires per-topic records and reports silent fixtures separately. The archived totals were reproduced byte for byte locally with the original scorer. Raw trial directories and manifests are excluded from Git. In the original workspace, use the archived scorer to reproduce the historical definition
+In the CSV, complete describes task checks and accepted additionally excludes observed shutdown failures and nonzero runner exits. Unmeasured shutdown remains unknown. The integration table also includes interrupted or partially completed runs. Historical contact records only contain aggregate message counts. Individual fixture coverage is unknown. Current scoring requires per-topic records and reports silent fixtures separately. The archived totals were reproduced byte for byte locally with the original scorer. Raw trial directories and manifests are excluded from Git. In the original development workspace, use the archived scorer to reproduce the historical definition
 
 ```bash
 archive=$(mktemp -d)

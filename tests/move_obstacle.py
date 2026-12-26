@@ -18,7 +18,8 @@ transport=Node()
 pub=transport.advertise('/model/obstacle/cmd_vel',Twist)
 deadline=time.monotonic()+50
 log=Path('log/moveit.txt')
-while not (clock and log.exists() and 'arm started execution' in log.read_text(errors='replace')):
+offset=int(os.getenv('MOTION_OFFSET','0'))
+while not (clock and log.exists() and 'arm started execution' in log.read_bytes()[offset:].decode(errors='replace')):
     rclpy.spin_once(node,timeout_sec=.05)
     if time.monotonic()>deadline:
         raise TimeoutError('first arm motion')

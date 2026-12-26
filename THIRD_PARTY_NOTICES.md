@@ -3,7 +3,11 @@
 The root [Apache License 2.0](LICENSE) covers original project contributions.
 The upstream software, robot descriptions, meshes and other assets retain
 their own terms. The demonstration media show these assets in simulation.
-No upstream checkout is included in this repository.
+The repository uses separate upstream checkouts. The build installs the
+FR3 kinematics, joint limits and RViz configuration from the pinned
+`franka_ros2/franka_fr3_moveit_config` package under Apache-2.0. The runtime
+adapts the RViz planning group for the single-arm cell. Preserve the upstream
+license and notices when redistributing those installed files.
 
 ## Pinned sources
 
