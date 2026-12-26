@@ -2,12 +2,14 @@
 """Persistent simulation and serialized task commands for one local workcell."""
 import argparse
 import fcntl
+from math import dist
 import os
 from pathlib import Path
 import secrets
 import signal
 import subprocess
 import tempfile
+from threading import Event
 import time
 import xml.etree.ElementTree as ET
 
@@ -69,13 +71,38 @@ def reset(seed, cube):
     from gz.msgs10.entity_factory_pb2 import EntityFactory
     from gz.msgs10.entity_pb2 import Entity
     from gz.msgs10.pose_pb2 import Pose
+    from gz.msgs10.pose_v_pb2 import Pose_V
 
     node = Node()
 
     def request(service, msg):
-        ok, result = node.request("/world/cell/" + service, msg, type(msg), Boolean, 3000)
+        ok, result = node.request("/world/cell/" + service, msg, type(msg), Boolean, 5000)
         if not ok or not result.data:
-            raise RuntimeError(f"Gazebo {service} failed. Restart the session.")
+            raise RuntimeError(f"Gazebo {service} failed (reply received: {ok})")
+
+    # UserCommands acknowledges queued operations before the world applies them.
+    # Use the live pose stream to confirm each phase, including partial resets.
+    topic = "/world/cell/dynamic_pose/info"
+
+    def wait_for(predicate, phase):
+        matched = Event()
+        positions = None
+
+        def observe(message):
+            nonlocal positions
+            positions = {p.name: (p.position.x, p.position.y, p.position.z)
+                         for p in message.pose if p.name in targets}
+            if predicate(positions):
+                matched.set()
+
+        if not node.subscribe(Pose_V, topic, observe):
+            raise RuntimeError("Cannot read Gazebo poses")
+        try:
+            if not matched.wait(5):
+                raise RuntimeError(f"Reset {phase} unconfirmed. Live poses: {positions}")
+            return positions
+        finally:
+            node.unsubscribe(topic)
 
     original = Path("build/cell.sdf")
     with tempfile.TemporaryDirectory(dir=".") as folder:
@@ -91,13 +118,19 @@ def reset(seed, cube):
         pose = Pose(name="obstacle")
         pose.position.x, pose.position.y, pose.position.z = x, y, z
         pose.orientation.w = 1.0
+        targets = {part.get("name"): tuple(map(float, part.findtext("pose").split()[:3]))
+                   for part in parts}
+        present = wait_for(lambda current: True, "initial scene")
         Path("dirty").touch()
         request("set_pose", pose)
-        for part in parts:
-            name = part.get("name")
+        for name in present:
             request("remove", Entity(name=name, type=Entity.MODEL))
+        wait_for(lambda current: not current, "removal")
+        for part in parts:
             model = ET.tostring(part, encoding="unicode")
             request("create", EntityFactory(sdf=f'<sdf version="1.9">{model}</sdf>'))
+        wait_for(lambda current: all(name in current and dist(current[name], target) < .01
+                                     for name, target in targets.items()), "placement")
         scene.replace(original)
     Path("seed").write_text(str(seed))
     Path("cube").write_text(cube)
@@ -106,7 +139,7 @@ def reset(seed, cube):
     print(f"Scene reset | seed {seed} | cube {cube}")
 
 
-def sort(scenario):
+def sort(scenario, timeout):
     if Path("sorted").exists():
         raise SystemExit("Reset or randomize the scene before sorting again.")
     env = dict(os.environ, FR3_PARK="1", TEST_MISS=str(int(scenario == "miss")),
@@ -122,7 +155,7 @@ def sort(scenario):
                                   start_new_session=True)
     try:
         with output.open("w") as log:
-            cmd = ["timeout", "-k", "3", "195", "ros2", "run", "fr3_sort", "pick.py",
+            cmd = ["timeout", "-k", "3", str(timeout), "ros2", "run", "fr3_sort", "pick.py",
                    "--ros-args", "-p", "use_sim_time:=true"]
             with subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True) as task:
@@ -156,8 +189,11 @@ def main():
     launch.add_argument("seed", type=int)
     for option in ("cube", "gui", "rviz"):
         launch.add_argument(option, choices=["0", "1"])
-    commands.add_parser("sort").add_argument(
+    task = commands.add_parser("sort")
+    task.add_argument(
         "--scenario", choices=["nominal", "obstacle", "miss", "drop"], default="nominal")
+    task.add_argument("--timeout", type=int, default=300,
+                      help="Whole interactive task deadline in wall seconds (default: 300)")
     commands.add_parser("reset")
     randomize = commands.add_parser("randomize")
     randomize.add_argument("--seed", type=int, default=secrets.randbits(32))
@@ -177,7 +213,9 @@ def main():
         if Path("dirty").exists():
             raise SystemExit("Incomplete task or reset. Restart the session.")
         if args.command == "sort":
-            return sort(args.scenario)
+            if args.timeout <= 0:
+                parser.error("--timeout must be positive")
+            return sort(args.scenario, args.timeout)
         if args.command == "reset":
             cube = Path("cube").read_text()
             return reset(int(Path("seed").read_text()), cube)

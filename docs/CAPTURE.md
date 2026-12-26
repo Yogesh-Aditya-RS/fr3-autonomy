@@ -1,6 +1,28 @@
-# Two sorts in one Gazebo session
+# Optional recording and evaluation
 
-Use the [installation steps](../README.md#installation) first. These commands run the task and record it together. Use them in place of the quick-start task commands. The recorder needs an X11 desktop with `xwd`, `xprop` and `xwininfo` for screenshots. On Ubuntu install `x11-apps` and `x11-utils` if needed.
+Use the [direct task commands](../README.md#run-the-cell) for manual recording. Capture Gazebo and RViz after **FR3 ready**. Start video before each sort and stop after the arm parks. Save original files in the active session's `media/` directory under `log/interactive/`. Keep the scenario, seed and task exit with each recording.
+
+## Independent pose scoring
+
+In a separate terminal at the repository root, start the observer before a sort. Choose a fresh filename for each task.
+
+```bash
+source scripts/env.sh
+cell=$(cat log/interactive/active)
+python3 tests/evaluate.py > "$cell/obstacle-poses.txt"
+```
+
+After the task finishes, press **Ctrl+C** in the observer terminal and score the samples before resetting.
+
+```bash
+python3 tests/score.py "$cell/obstacle-poses.txt"
+```
+
+Expect three `placed True` lines and exit 0. The observer stops after 230 seconds. The separate benchmark also checks fixture contacts.
+
+## Optional automatic recording
+
+The X11 recorder runs a task itself. Use it in place of a direct sort when you want automated screenshots, video and pose scoring. It needs `xwd`, `xprop` and `xwininfo`, and both windows must be discoverable by their process groups. If window capture fails before motion, use the direct task command.
 
 ## Launch
 

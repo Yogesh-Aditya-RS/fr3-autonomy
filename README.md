@@ -10,6 +10,10 @@ A simulated Franka Research 3 sorts three randomly placed parts into red, green 
 
 Historical Gazebo recordings at simulation speed. The full sort is seed 43 at `f06c850`. Both clips are from seed 17 at `05ddcde`. The screenshot is from a separate GUI run at `6df1cbe`. [Run records](evidence/benchmarks/revisions.csv)
 
+[Interactive obstacle response · 38 s](docs/media/obstacle-interactive.webm) · [Interactive grasp recovery · 96 s](docs/media/recovery-interactive.webm)
+
+These excerpts show the Gazebo viewport at wall-clock speed from the same interactive session. The recovery task parked before its runner timed out.
+
 ## Architecture
 
 ```mermaid
@@ -55,23 +59,26 @@ The dependency helper extracts missing controller packages into `.deps/`. The pu
 
 ## Run the cell
 
-From the repository root, start the simulation in one terminal.
+From the repository root, launch once in the first terminal.
 
 ```bash
 source scripts/env.sh
-ros2 launch fr3_sort cell.launch.py seed:=43 gui:=1 rviz:=1
+ros2 launch fr3_sort cell.launch.py
 ```
 
-After **FR3 ready**, use a second terminal in the same directory.
+Wait for **FR3 ready**. In a second terminal at the repository root, run `source scripts/env.sh` once. Choose one sort per scene.
 
-```bash
-source scripts/env.sh
-ros2 run fr3_sort task sort --scenario obstacle
-ros2 run fr3_sort task randomize --seed 17
-ros2 run fr3_sort task sort --scenario miss
-```
+| Action | Command |
+| --- | --- |
+| Normal sorting | `ros2 run fr3_sort task sort` |
+| Moving obstacle | `ros2 run fr3_sort task sort --scenario obstacle` |
+| Reset the current layout | `ros2 run fr3_sort task reset` |
+| Reset with randomized objects | `ros2 run fr3_sort task randomize` |
+| Recover from a missed grasp | `ros2 run fr3_sort task sort --scenario miss` |
 
-Use `task reset` to restore the current layout or `task randomize --cube` for a new seed and a cube. `sort` defaults to nominal operation. The `miss` and `drop` scenarios inject a skipped closure or an opening after lift. The interactive task parks the arm after sorting. Press **Ctrl+C** in the launch terminal to stop the cell. [Record and score both runs](docs/CAPTURE.md)
+The arm parks after sorting. Before the next sort, use either reset command. Gazebo, RViz, MoveIt and the controllers stay running. Press **Ctrl+C** in the launch terminal to shut down.
+
+The interactive task has a 300-second wall-clock deadline. Use `sort --timeout 360` to adjust it. Use `randomize --seed 17` for a repeatable layout, `randomize --cube` to include a cube or `sort --scenario drop` to open the gripper after lift. [Optional recording and evaluation](docs/CAPTURE.md)
 
 | Location | Purpose |
 | --- | --- |
@@ -88,9 +95,12 @@ Use `gui:=0 rviz:=0` for headless operation. `scripts/controllers.yaml` configur
 | --- | --- |
 | Historical V1 development, 17 regular trials on 14 seeds | 51/51 parts lifted and placed, 16/17 task checks passed, 8/8 moving trials showed obstacle response |
 | Historical fault injection | Four first-attempt faults recovered in four individual trials. Sustained camera loss stopped the task. |
-| Publication candidate | Independent package build, dependency check and 10 regressions passed. One interactive attempt placed 3/3 and parked. The obstacle helper failed to launch automatically, so the task exited 1. |
+| Interactive session, seed 43 | Confirmed obstacle cancellation, replanned, sorted and parked. Task exit 0. |
+| Same session, seed 17 | Missed closure detected, red grasp recovered and arm parked. Task exit 124 at the 195-second deadline. |
+| Corrected reset | Isolated Gazebo test returned all three parts to the seeded tray and cleared the bins. Exit 0. |
+| Package checks | Independent build, dependency check and 10/10 regression tests passed. |
 
-Seven historical trials had MoveIt teardown faults. The candidate's obstacle command was issued separately in the same session. Cancellation, replanning and clean shutdown were observed. The helper path was corrected and checked offline. **Live reset, a second consecutive sort and the corrected end-to-end workflow remain unverified.** [Historical results](docs/BENCHMARK.md) · [Smoke record](evidence/smoke.md)
+The original reset lost two parts. They were restored in the running scene before recovery. Both recordings show the transfers and empty tray. Final bin coordinates were unavailable for independent scoring. The corrected reset was verified separately. The updated task deadline awaits a full interactive run. Seven historical trials had MoveIt teardown faults. [Historical results](docs/BENCHMARK.md) · [Smoke record](evidence/smoke.md)
 
 ## Hardware and limitations
 
