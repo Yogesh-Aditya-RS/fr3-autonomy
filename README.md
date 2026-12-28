@@ -1,20 +1,36 @@
 # Franka FR3 Autonomous Manipulation
 
-**Vision-Guided Pick-and-Place, Dynamic Obstacle Avoidance and Autonomous Failure Recovery.**
+A seven-axis Franka FR3 picks randomly placed parts and sorts them into red, green and blue bins. A Python controller uses RGB-D images to plan each grasp. If the obstacle moves during a trajectory, the controller cancels the motion and replans from the measured joint state. If a grasp fails, it looks again and retries.
 
-A simulated Franka Research 3 sorts three randomly placed parts into red, green and blue bins. The controller estimates each grasp from live RGB-D images. When an obstacle moves during execution, it cancels the active goal, refreshes the planning scene and replans from the measured joint state.
+**ROS 2 Jazzy · Gazebo Harmonic · MoveIt 2 · OMPL · OpenCV · TF2 · ros2_control**
 
-[![Gazebo view of the FR3, pickup tray and three sorting bins](docs/media/run-43-9pj4Ih-gui.png)](docs/media/run-43-qRB3Yq-overview.mp4)
+[![FR3 reaching into the pickup tray beside three colour-coded bins](docs/media/run-43-qRB3Yq-overview-342.png)](docs/media/run-43-qRB3Yq-overview.mp4)
 
-[Complete sort · 46 s](docs/media/run-43-qRB3Yq-overview.mp4) · [Obstacle response · 7 s](docs/media/run-17-irM2x8-obstacle.mp4) · [Missed grasp and retry · 19 s](docs/media/run-17-irM2x8-recovery.mp4)
+[**Watch the complete sort · 46 s**](docs/media/run-43-qRB3Yq-overview.mp4) · [Gazebo workstation](docs/media/run-43-9pj4Ih-gui.png) · [Run records](evidence/benchmarks/revisions.csv)
 
-Historical Gazebo recordings at simulation speed. The full sort is seed 43 at `f06c850`. Both clips are from seed 17 at `05ddcde`. The screenshot is from a separate GUI run at `6df1cbe`. [Run records](evidence/benchmarks/revisions.csv)
+The overview camera follows the full seed 43 sort at simulation speed. The workstation screenshot shows a separate GUI run with the same seed.
 
-[Interactive obstacle response · 38 s](docs/media/obstacle-interactive.webm) · [Interactive grasp recovery · 96 s](docs/media/recovery-interactive.webm)
+## How the robot sorts
 
-These excerpts show the Gazebo viewport at wall-clock speed during the December 26 interactive session. The recovery task parked before the runner timed out at 195 seconds. A separate December 28 run completed recovery and passed independent placement scoring.
+1. **Localize the parts.** OpenCV segments each colour in synchronized RGB-D frames. Camera intrinsics turn depth pixels into 3D points. TF2 transforms them into the world frame at the image timestamp.
+2. **Plan the grasp.** The controller fits the top surface and uses the part outline to choose wrist orientation and jaw opening. MoveIt 2 checks joint limits and collisions, solves inverse kinematics with KDL and plans the arm trajectory with OMPL RRTConnect.
+3. **Carry and release.** Finger contact moves the part in Gazebo. A temporary collision volume in the planning scene accounts for the payload during transfer. The controller opens the gripper over the matching bin.
 
-## Architecture
+### Dynamic obstacle response
+
+The motion guard tracks a magenta marker in the overhead camera. Displacement or stale observations trigger cancellation. After confirmation and three stable observations, the controller updates the obstacle geometry and plans again from the current joint state.
+
+[Obstacle response · 7 s](docs/media/run-17-irM2x8-obstacle.mp4) · [Gazebo viewport · 38 s](docs/media/obstacle-interactive.webm)
+
+### Autonomous grasp recovery
+
+After lift and transfer, the controller checks finger separation and looks for elevated pixels of the expected colour in a side camera. A confirmed loss triggers fresh localization and another grasp, with up to three attempts per colour. Ambiguous feedback or an unresolved motion result stops the task.
+
+[Missed grasp and retry · 19 s](docs/media/run-17-irM2x8-recovery.mp4) · [Gazebo viewport · 96 s](docs/media/recovery-interactive.webm)
+
+The short clips show seed 17 at simulation speed. The sort, clips and workstation screenshot come from revisions `f06c850`, `05ddcde` and `6df1cbe`, respectively. The viewport excerpts show a separate interactive session at wall-clock speed. Its recovery task parked before the runner timed out. The scored recovery below came from a later run.
+
+## System architecture
 
 ```mermaid
 flowchart LR
@@ -30,13 +46,11 @@ flowchart LR
     G -->|Poses and contacts| E[Independent evaluator]
 ```
 
-- **Perception** synchronizes RGB, depth and camera intrinsics. HSV masks isolate parts. TF2, surface fitting and contour geometry estimate position, yaw and jaw opening.
-- **Manipulation** uses collision-aware IK, joint limits and MoveIt trajectory execution. Gazebo contact carries the part. A temporary collision volume represents the payload in MoveIt.
-- **Recovery** checks finger separation and side-camera colour after lift and transfer. Confirmed loss triggers fresh localization and a new grasp, with up to three attempts per colour. Ambiguous payloads and unresolved action results stop the task.
+The task controller sends arm and hand commands through ROS 2. The optional evaluator reads Gazebo poses independently and supplies no input to the controller.
 
 ## Installation
 
-Tested on Ubuntu 24.04.5 LTS with ROS 2 Jazzy, Gazebo Sim 8.15.0 (Harmonic), ros_gz 1.0.25, MoveIt 2.12.4 and Python 3.12. Start with the Jazzy desktop, ROS and Gazebo package repositories, an initialized rosdep database and a fresh Bash shell.
+Use Ubuntu 24.04 with ROS 2 Jazzy Desktop, the ROS and Gazebo package repositories, initialized rosdep and a fresh Bash shell. The tested setup used Python 3.12, Gazebo Sim 8.15.0 and MoveIt 2.12.4. [Environment and dependency details](docs/environment.md)
 
 ```bash
 sudo apt update
@@ -55,60 +69,70 @@ rosdep check --from-paths src/fr3_sort --ignore-src
 python3 tests/test_publication.py
 ```
 
-The dependency helper extracts missing controller packages into `.deps/`. The publication build reused an isolated copy of the pinned dependency install and rebuilt `fr3_sort`. A fresh-machine installation remains unverified. [Environment details](docs/environment.md)
+For interactive use, allow 16 GB RAM, a multicore CPU, an Ogre2-capable GPU and 10 GB free for builds and recordings. The tested workstation used a Core i5-13450HX and an RTX 3050 Laptop GPU with 6 GB VRAM. The publication build reused pinned dependencies. A fresh-machine install remains unverified.
 
 ## Run the cell
 
-From the repository root, launch once in the first terminal.
+Launch Gazebo, RViz, MoveIt and the controllers in one terminal at the repository root.
 
 ```bash
 source scripts/env.sh
 ros2 launch fr3_sort cell.launch.py
 ```
 
-Wait for **FR3 ready**. In a second terminal at the repository root, run `source scripts/env.sh` once. Choose one sort per scene.
+Wait for **FR3 ready**, then open a second terminal at the repository root. Sort once, randomize the scene and run a recovery test in the same simulation.
+
+```bash
+source scripts/env.sh
+ros2 run fr3_sort task sort
+ros2 run fr3_sort task randomize --seed 17
+ros2 run fr3_sort task sort --scenario miss
+```
+
+The arm parks after each sort. Run `reset` or `randomize` before the next sort. Press **Ctrl+C** in the launch terminal to shut down the cell.
+
+### Task commands
 
 | Action | Command |
 | --- | --- |
-| Normal sorting | `ros2 run fr3_sort task sort` |
-| Moving obstacle | `ros2 run fr3_sort task sort --scenario obstacle` |
-| Reset the current layout | `ros2 run fr3_sort task reset` |
-| Reset with randomized objects | `ros2 run fr3_sort task randomize` |
-| Recover from a missed grasp | `ros2 run fr3_sort task sort --scenario miss` |
+| Sort by colour | `ros2 run fr3_sort task sort` |
+| Move the obstacle during execution | `ros2 run fr3_sort task sort --scenario obstacle` |
+| Skip the first gripper closure | `ros2 run fr3_sort task sort --scenario miss` |
+| Release the part after lift | `ros2 run fr3_sort task sort --scenario drop` |
+| Restore the same layout | `ros2 run fr3_sort task reset` |
+| Generate a new layout | `ros2 run fr3_sort task randomize` |
 
-The arm parks after sorting. Before the next sort, use either reset command. Gazebo, RViz, MoveIt and the controllers stay running. Press **Ctrl+C** in the launch terminal to shut down.
+### Configuration
 
-The interactive task has a 300-second wall-clock deadline. Use `sort --timeout 360` to adjust it. Use `randomize --seed 17` for a repeatable layout, `randomize --cube` to include a cube or `sort --scenario drop` to open the gripper after lift. [Optional recording and evaluation](docs/CAPTURE.md)
+- **Scene** — Use `seed:=17` at launch or `randomize --seed 17` to reproduce part positions, dimensions, yaw and cylinder assignment. Add `cube:=1` at launch or `--cube` when randomizing to include a cube.
+- **Display** — Add `gui:=0 rviz:=0` to the launch command for headless execution.
+- **Deadline** — The interactive task allows 300 wall-clock seconds by default. Use `sort --timeout 360` to extend it.
+- **Motion** — Adjust controller settings in [controllers.yaml](scripts/controllers.yaml) and planning settings in [moveit.py](scripts/moveit.py).
 
-| Location | Purpose |
+## Repository structure
+
+| Location | Contents |
 | --- | --- |
-| [src/fr3_sort](src/fr3_sort) | ROS package, workcell generation, perception, planning and feedback |
-| [scripts](scripts) | Session control, controller settings, MoveIt configuration and bounded trials |
-| [tests](tests) | Regression checks, fault injection, recording and physical scoring |
-| [evidence](evidence) | Release smoke checks, historical measurements, source revisions and failure records |
+| [src/fr3_sort](src/fr3_sort) | ROS 2 package with separate modules for perception, grasp planning, feedback, obstacle monitoring and scene generation |
+| [scripts](scripts) | Build and launch helpers, session control and motion configuration |
+| [tests](tests) | Regression checks, fault injection, recording and independent pose scoring |
+| [docs](docs) · [evidence](evidence) | Demonstrations, experiment methods, measurements and failure records |
 
-Use `gui:=0 rviz:=0` for headless operation. `scripts/controllers.yaml` configures the controllers. `scripts/moveit.py` selects the planner and trajectory settings. Standalone benchmark trials use `scripts/trial.sh` and clean up their own processes on exit.
+## Verified results
 
-## v1.1.0 validation
-
-| Evidence | Outcome |
+| Release check | Result |
 | --- | --- |
-| Historical V1 development, 17 regular trials on 14 seeds | 51/51 parts lifted and placed, 16/17 task checks passed, 8/8 moving trials showed obstacle response |
-| Historical fault injection | Four first-attempt faults recovered in four individual trials. Sustained camera loss stopped the task. |
-| December 26 interactive session, seed 43 | Confirmed obstacle cancellation, replanned, sorted and parked. Task exit 0. |
-| Same session, seed 17 | Missed closure detected, red grasp recovered and arm parked. Task exit 124 at the 195-second deadline. |
-| Corrected reset | Isolated Gazebo test returned all three parts to the seeded tray and cleared the bins. Exit 0. |
-| December 28 recovery, seed 17 | The controller detected the missed red grasp, reobserved the tray, retried and parked. Task exit 0. Independent Gazebo pose scoring confirmed 3/3 lifts and placements. Score exit 0. |
-| Package checks | Independent build, dependency check and 10/10 regression tests passed. |
+| Missed grasp, seed 17 | Red grasp recovered and arm parked. Task exit 0, independent score exit 0, 3/3 parts lifted and placed. |
+| Obstacle response, seed 43 | Cancellation confirmed, trajectory replanned and arm parked. Task exit 0. |
+| Scene reset | An isolated Gazebo check restored all three parts to the seeded tray within 10 mm of their targets. |
+| Package | Independent build, dependency check and 10/10 regression tests passed. |
 
-The December 26 reset lost two parts. The operator restored them in the running scene before recovery. Both recordings show the transfers and empty tray. Final bin coordinates were unavailable for those two tasks. The corrected reset was verified separately. The December 28 recovery ran in a fresh session with the 300-second interactive deadline. Seven historical trials had MoveIt teardown faults. [Historical results](docs/BENCHMARK.md) · [Smoke record](evidence/smoke.md)
+The [smoke record](evidence/smoke.md) includes final coordinates, earlier launch and reset failures and the recovery timeout. The corrected reset and scored recovery were verified in separate sessions.
 
-## Hardware and limitations
+**Historical benchmarks** across 17 trials on 14 seeds recorded 51/51 correct placements, 8/8 obstacle responses in moving trials and 16/17 successful task checks. A three-part trial averaged 65.3 s including startup and shutdown. Seven trials had MoveIt teardown faults. [Methods and per-run results](docs/BENCHMARK.md)
 
-The lowest tested configuration is the available workstation with an Intel Core i5-13450HX, 16 GB RAM and a GeForce RTX 3050 Laptop GPU with 6 GB VRAM. Lower hardware requirements have yet to be measured. For interactive use, I recommend a comparable multicore CPU, 16 GB RAM, an Ogre2-capable GPU and 10 GB free for dependencies, builds and recordings.
+The [optional evaluator](docs/CAPTURE.md) checks that each part rises above 100 mm and that its last three pose samples fall within its assigned bin. The system assumes separated, flat-topped parts, a level tray and a visible obstacle marker. Occlusion and drops outside the tray can require intervention. The manipulation results come from Gazebo, with partial fixture contact coverage.
 
-The isolated workspace used roughly 1 GB before new recordings. The GUI session used several CPU cores across Gazebo, RViz and MoveIt. An archived 46-second overview AVI used 43 MB. Peak RAM and VRAM were unmeasured. Users manage hardware resources through their operating system and drivers.
-
-Simulation only. The system assumes separated, flat-topped parts, a level tray and a visible marked obstacle. Occlusion, drops outside the tray and losses between samples can require intervention. Fixture telemetry has incomplete coverage. No physical robot validation or industrial safety certification is claimed.
+## Author and license
 
 **Yogesh Aditya R S** · [Apache-2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
