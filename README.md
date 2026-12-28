@@ -12,7 +12,7 @@ Historical Gazebo recordings at simulation speed. The full sort is seed 43 at `f
 
 [Interactive obstacle response · 38 s](docs/media/obstacle-interactive.webm) · [Interactive grasp recovery · 96 s](docs/media/recovery-interactive.webm)
 
-These excerpts show the Gazebo viewport at wall-clock speed from the same interactive session. The recovery task parked before its runner timed out.
+These excerpts show the Gazebo viewport at wall-clock speed during the December 26 interactive session. The recovery task parked before the runner timed out at 195 seconds. A separate December 28 run completed recovery and passed independent placement scoring.
 
 ## Architecture
 
@@ -85,22 +85,23 @@ The interactive task has a 300-second wall-clock deadline. Use `sort --timeout 3
 | [src/fr3_sort](src/fr3_sort) | ROS package, workcell generation, perception, planning and feedback |
 | [scripts](scripts) | Session control, controller settings, MoveIt configuration and bounded trials |
 | [tests](tests) | Regression checks, fault injection, recording and physical scoring |
-| [evidence](evidence) | Historical measurements, source revisions and failure records |
+| [evidence](evidence) | Release smoke checks, historical measurements, source revisions and failure records |
 
 Use `gui:=0 rviz:=0` for headless operation. `scripts/controllers.yaml` configures the controllers. `scripts/moveit.py` selects the planner and trajectory settings. Standalone benchmark trials use `scripts/trial.sh` and clean up their own processes on exit.
 
-## Validation
+## v1.1.0 validation
 
 | Evidence | Outcome |
 | --- | --- |
 | Historical V1 development, 17 regular trials on 14 seeds | 51/51 parts lifted and placed, 16/17 task checks passed, 8/8 moving trials showed obstacle response |
 | Historical fault injection | Four first-attempt faults recovered in four individual trials. Sustained camera loss stopped the task. |
-| Interactive session, seed 43 | Confirmed obstacle cancellation, replanned, sorted and parked. Task exit 0. |
+| December 26 interactive session, seed 43 | Confirmed obstacle cancellation, replanned, sorted and parked. Task exit 0. |
 | Same session, seed 17 | Missed closure detected, red grasp recovered and arm parked. Task exit 124 at the 195-second deadline. |
 | Corrected reset | Isolated Gazebo test returned all three parts to the seeded tray and cleared the bins. Exit 0. |
+| December 28 recovery, seed 17 | The controller detected the missed red grasp, reobserved the tray, retried and parked. Task exit 0. Independent Gazebo pose scoring confirmed 3/3 lifts and placements. Score exit 0. |
 | Package checks | Independent build, dependency check and 10/10 regression tests passed. |
 
-The original reset lost two parts. They were restored in the running scene before recovery. Both recordings show the transfers and empty tray. Final bin coordinates were unavailable for independent scoring. The corrected reset was verified separately. The updated task deadline awaits a full interactive run. Seven historical trials had MoveIt teardown faults. [Historical results](docs/BENCHMARK.md) · [Smoke record](evidence/smoke.md)
+The December 26 reset lost two parts. The operator restored them in the running scene before recovery. Both recordings show the transfers and empty tray. Final bin coordinates were unavailable for those two tasks. The corrected reset was verified separately. The December 28 recovery ran in a fresh session with the 300-second interactive deadline. Seven historical trials had MoveIt teardown faults. [Historical results](docs/BENCHMARK.md) · [Smoke record](evidence/smoke.md)
 
 ## Hardware and limitations
 

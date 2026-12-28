@@ -1,4 +1,4 @@
-# V1.1 publication candidate smoke record
+# v1.1.0 publication smoke record
 
 ## Initial candidate checks
 
@@ -40,7 +40,7 @@ The two tasks ran in one Gazebo session. The optional recorder stopped during an
 
 Both logs show transfers to the three intended bin centres and successful hand actions. Both recordings show an empty tray after the transfers. No independent post-sort pose or contact stream was saved. The screenshots do not resolve the parts inside the bins, so these runs have no independent placement score.
 
-The recovery wrapper started at Unix time 1798265275.060. MoveIt reported final park success at 1798265469.077, about 194.02 s later. The 195-second wrapper expired during the final sleep or shutdown. The task retained exit 124. The interactive deadline now defaults to 300 seconds and accepts `--timeout` in wall seconds. Action deadlines and benchmark timeouts are unchanged. The longer deadline has not been exercised by another sort.
+The recovery wrapper started at Unix time 1798265275.060. MoveIt reported final park success at 1798265469.077, about 194.02 s later. The 195-second wrapper expired during the final sleep or shutdown. The task retained exit 124. The interactive deadline now defaults to 300 seconds and accepts `--timeout` in wall seconds. Action deadlines and benchmark timeouts are unchanged.
 
 ## Corrected reset check
 
@@ -53,3 +53,19 @@ An isolated headless Gazebo world contained the table, bins, obstacle and three 
 | Blue | 0.52326 | -0.09432 | 0.01998 |
 
 [Obstacle excerpt](../docs/media/obstacle-interactive.webm) and [recovery excerpt](../docs/media/recovery-interactive.webm) show the first 38 s and 96 s of the respective desktop recordings, cropped to the Gazebo viewport at 12 fps. The original recordings and result screenshots remain private.
+
+## Recovery validation on c72d71a
+
+On December 26, the seed 17 launch in `cell-qcd1fi7o` ended before sorting. The result recorded task exit 1 and score exit 1. The pose file was empty.
+
+On December 28, a fresh seed 17 session (`cell-st6gjmrt`) completed `ros2 run fr3_sort task sort --scenario miss` within the 300-second deadline. The first red lift produced zero elevated red pixels. The controller reported failed verification, reobserved the tray, retried the grasp and logged `recovered red`. It sorted green and blue and parked. **Task exit 0.**
+
+The [independent Gazebo observer](../tests/evaluate.py) recorded dynamic poses. The [scorer](../tests/score.py) required a peak centre height above 0.10 m and the last three samples inside the assigned bin bounds. All three parts passed both checks. **Score exit 0.**
+
+| Part | Peak height (m) | Final x (m) | Final y (m) | Final z (m) | Placement |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Red | 0.33422 | 0.20123 | 0.36518 | 0.03009 | Pass |
+| Green | 0.19065 | 0.38557 | 0.36086 | 0.03065 | Pass |
+| Blue | 0.19879 | 0.56416 | 0.36170 | 0.03001 | Pass |
+
+The local session directory under `log/interactive/` holds `result.txt`, `poses.txt` and `log/sort-1798467708631741887.txt`. The placement score covers lifts and final positions. The session was still active when the results were reviewed.
